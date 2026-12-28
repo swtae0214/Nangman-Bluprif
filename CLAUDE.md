@@ -1,4 +1,4 @@
-# Nangman-ArchLab — 프로젝트 규칙 (Default Rule)
+# Nangman-Bluprif — 프로젝트 규칙 (Default Rule)
 
 ## 협업 철학
 

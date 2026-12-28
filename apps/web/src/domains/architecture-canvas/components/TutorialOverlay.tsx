@@ -90,7 +90,7 @@ interface TutorialOverlayProps {
 }
 
 /**
- * 11단계(온보딩): 연습용 아키텍처 위에서 실제로 컴포넌트를 놓고 연결해보며 ArcLab 사용법을 익히는
+ * 11단계(온보딩): 연습용 아키텍처 위에서 실제로 컴포넌트를 놓고 연결해보며 Bluprif 사용법을 익히는
  * 오버레이. 평소엔 그래프/검증 상태를 보고 자동으로 다음 단계로 넘어가지만(조작 감지), 혹시 감지가
  * 안 먹히거나 사용자가 건너뛰고 싶을 때를 위해 "이전/다음" 버튼도 같이 둔다.
  */
@@ -150,7 +150,7 @@ export function TutorialOverlay({ graph, hasValidated, onClose }: TutorialOverla
           <>
             <p className="mb-1 font-bold text-gray-900 dark:text-gray-100">🎉 튜토리얼 완료!</p>
             <p className="mb-3 text-xs text-gray-600 dark:text-gray-300">
-              컴포넌트 배치 · 연결 · 검증까지, ArcLab의 기본 사용법을 익혔어요.
+              컴포넌트 배치 · 연결 · 검증까지, Bluprif의 기본 사용법을 익혔어요.
             </p>
             <button
               type="button"

@@ -11,6 +11,6 @@ export const siteConfig = {
   tagline: "AWS 구성도를 그리면 비용과 약점이 바로 보여요",
   author: "Seongwoo",
   team: "Nangman Infra",
-  githubUrl: "https://github.com/swtae0214/Nangman-ArcLab",
+  githubUrl: "https://github.com/swtae0214/Nangman-Bluprif",
   appUrl: "https://bluprif.nangman.cloud",
 } as const;

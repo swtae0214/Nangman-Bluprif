@@ -1,4 +1,4 @@
-# Nangman-ArchLab
+# Nangman-Bluprif
 
 고가용성/대규모 클라우드 인프라 아키텍처를 **직접 설계하고, 그 설계가 실제로 버틸 수 있는지 시뮬레이션으로 검증**해보는 GUI 학습 서비스입니다.
 
@@ -130,7 +130,7 @@ NAS의 Docker(Synology는 Container Manager, QNAP은 Container Station)에서 �
 ### 3) 앱 서버(Pi/EC2)에 코드 준비 + 환경변수 설정
 
 ```bash
-git clone <이 저장소 주소> && cd Nangman-ArchLab
+git clone <이 저장소 주소> && cd Nangman-Bluprif
 cp .env.production.example .env.production
 # .env.production을 열어 DATABASE_URL(NAS IP), COOKIE_SECRET, GITHUB_CLIENT_ID/SECRET(2번에서 받은 값),
 # WEB_ORIGIN(https://실제_도메인), DOMAIN(실제_도메인)을 채운다
@@ -178,7 +178,7 @@ docker compose -f docker-compose.prod.yml -f docker-compose.harbor.yml --env-fil
 ```
 
 - `.env.production`에 `WATCHTOWER_TOKEN`(`.env.production.example` 참고)을 추가해야 하고, 같은 값을 Jenkins Credentials(Secret text, ID `NANGMAN_ARCHLAB_WATCHTOWER_TOKEN`)에도 등록해야 합니다.
-- Harbor push 권한은 `nangman-archlab` 프로젝트의 Robot 계정(Jenkins Credential ID `NANGMAN_ARCHLAB_HARBOR_ROBOT_ACCOUNT`)으로 이뤄집니다.
+- Harbor push 권한은 `nangman-bluprif` 프로젝트의 Robot 계정(Jenkins Credential ID `NANGMAN_ARCHLAB_HARBOR_ROBOT_ACCOUNT`)으로 이뤄집니다.
 - Jenkins Job 이름: `nangman-archlab-pipeline` (Pipeline script from SCM, Script Path `Jenkinsfile`).
 - SonarQube 분석/Quality Gate 단계는 아직 없습니다(프로젝트 키 설정 후 추가 예정).
 
