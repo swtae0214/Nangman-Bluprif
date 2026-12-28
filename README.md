@@ -37,7 +37,7 @@ e2e/                    # Playwright 핵심 플로우 E2E 테스트
 docker-compose.yml      # 로컬 PostgreSQL
 ```
 
-프론트엔드는 백엔드를 직접 호출하지 않고, `next.config.ts`의 rewrites 프록시(`/api/backend/*` → NestJS)를 통해서만 통신합니다. 로그인은 **GitHub OAuth**로만 받고(비밀번호 없음), 로그인 성공 시 서명된 세션 쿠키(httpOnly, `archlab_session`)를 발급합니다. 아키텍처는 전부 소유자(로그인한 계정)만 수정할 수 있고, `share_token`(공개 읽기 전용 링크)으로만 로그인 없이 열람을 허용합니다.
+프론트엔드는 백엔드를 직접 호출하지 않고, `next.config.ts`의 rewrites 프록시(`/api/backend/*` → NestJS)를 통해서만 통신합니다. 로그인은 **GitHub OAuth**로만 받고(비밀번호 없음), 로그인 성공 시 서명된 세션 쿠키(httpOnly, `bluprif_session`)를 발급합니다. 아키텍처는 전부 소유자(로그인한 계정)만 수정할 수 있고, `share_token`(공개 읽기 전용 링크)으로만 로그인 없이 열람을 허용합니다.
 
 ## 로컬에서 실행하기
 
