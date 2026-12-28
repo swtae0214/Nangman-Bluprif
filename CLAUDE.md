@@ -40,7 +40,7 @@
 ## Critical Path Rule
 
 - You MUST always use absolute system paths when writing any path in code.
-  - ✅ Example (Windows): `C:\Users\user\Desktop\Nangman-ArchLab\src\App.tsx`
+  - ✅ Example (Windows): `C:\Users\user\Desktop\Nangman-Bluprif\src\App.tsx`
   - ✅ Example (Linux/macOS): `/home/sungwon/project/src/components/Button.tsx`
 
 ## Modification Rule

@@ -4,13 +4,13 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { BrowserContext } from "@playwright/test";
 
-const SESSION_COOKIE = "archlab_session";
-const DB_CONTAINER = "nangman-archlab-db-1";
+const SESSION_COOKIE = "bluprif_session";
+const DB_CONTAINER = "nangman-bluprif-db-1";
 
 /**
  * 실제 GitHub OAuth 로그인은 e2e에서 자동화할 수 없다(계정/2FA가 필요하고, 자동화 탐지로 막히기도
  * 쉽다). 대신 테스트용 User를 DB에 직접 꽂아 넣고, apps/api/src/common/guards/auth.guard.ts가
- * 신뢰하는 서명된 세션 쿠키(archlab_session)를 똑같은 방식(cookie-signature: HMAC-SHA256 + base64)
+ * 신뢰하는 서명된 세션 쿠키(bluprif_session)를 똑같은 방식(cookie-signature: HMAC-SHA256 + base64)
  * 으로 직접 만들어 브라우저 컨텍스트에 주입한다 — 인증 가드 자체는 실제 코드 그대로 통과시킨다.
  */
 function readCookieSecret(): string {
@@ -29,7 +29,7 @@ function signSessionCookie(userId: string, secret: string): string {
 }
 
 function runPsql(sql: string): void {
-  execFileSync("docker", ["exec", DB_CONTAINER, "psql", "-U", "archlab", "-d", "archlab", "-c", sql], {
+  execFileSync("docker", ["exec", DB_CONTAINER, "psql", "-U", "bluprif", "-d", "bluprif", "-c", sql], {
     stdio: "pipe",
   });
 }
