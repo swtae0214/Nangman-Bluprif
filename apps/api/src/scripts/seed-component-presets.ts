@@ -51,7 +51,9 @@ async function main(): Promise<void> {
 
   for (const preset of COMPONENT_PRESETS) {
     const isA1 = 'serviceRateRps' in preset === false;
-    const data = { ...preset, sourceNote: isA1 ? A1_EXCLUDED_ITEMS_NOTE : ESTIMATE_NOTE, metadata: {} };
+    // metadata(가격)는 fetch-aws-pricing이 채운다. 서버가 켤 때마다 이 시드가 돌기 때문에 여기서
+    // 건드리면 받아둔 가격이 지워진다. 새 행은 DB 기본값({})으로 시작한다.
+    const data = { ...preset, sourceNote: isA1 ? A1_EXCLUDED_ITEMS_NOTE : ESTIMATE_NOTE };
     await prisma.componentPreset.upsert({
       where: { code: preset.code },
       update: data,
