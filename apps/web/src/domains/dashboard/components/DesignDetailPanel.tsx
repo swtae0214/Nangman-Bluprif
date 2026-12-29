@@ -66,6 +66,12 @@ export function DesignDetailPanel({ architecture, presets, onDeleteRequest }: Re
           />
         </div>
 
+        {duplicateArchitecture.error && (
+          <p role="alert" className="mt-2 text-[13px] text-dash-sev-critical">
+            {duplicateArchitecture.error.message}
+          </p>
+        )}
+
         <div className="mt-4 border-t border-dash-line pt-4">
           {architecture.validation.failedRules.length === 0 ? (
             <p className="text-[13px] font-bold text-dash-ok">✓ 지금 규칙으로는 확인할 점이 없어요</p>

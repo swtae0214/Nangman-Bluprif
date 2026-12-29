@@ -16,6 +16,8 @@ import { CreateArchitectureDto } from './dto/create-architecture.dto.js';
 import { UpdateArchitectureDto } from './dto/update-architecture.dto.js';
 
 const DEFAULT_WEB_ORIGIN = 'http://localhost:3000';
+/** 계정 하나가 동시에 가질 수 있는 설계 수 — 무한히 만들어 DB와 디스크를 채우는 것을 막는다. */
+export const MAX_ARCHITECTURES_PER_USER = 30;
 
 @Injectable()
 export class ArchitectureService {
@@ -27,13 +29,11 @@ export class ArchitectureService {
   async create(userId: string, dto: CreateArchitectureDto): Promise<ArchitectureDetail> {
     await this.assertNameAvailable(userId, dto.name);
 
-    const created = await this.prisma.architecture.create({
-      data: {
-        userId,
-        name: dto.name,
-        graphJson: dto.graph as unknown as Prisma.InputJsonValue,
-        isSample: dto.isSample ?? false,
-      },
+    const created = await this.createWithinQuota(userId, {
+      userId,
+      name: dto.name,
+      graphJson: dto.graph as unknown as Prisma.InputJsonValue,
+      isSample: dto.isSample ?? false,
     });
     return this.toDetail(created);
   }
@@ -97,8 +97,11 @@ export class ArchitectureService {
     this.assertOwner(row, userId);
 
     const name = await this.generateDuplicateName(userId, row.name);
-    const created = await this.prisma.architecture.create({
-      data: { userId, name, graphJson: row.graphJson as Prisma.InputJsonValue, isSample: row.isSample },
+    const created = await this.createWithinQuota(userId, {
+      userId,
+      name,
+      graphJson: row.graphJson as Prisma.InputJsonValue,
+      isSample: row.isSample,
     });
     return this.toDetail(created);
   }
@@ -163,6 +166,23 @@ export class ArchitectureService {
     if (existing) {
       throw new ConflictException('이미 같은 이름의 아키텍처가 있어요. 다른 이름을 써주세요.');
     }
+  }
+
+  /**
+   * 개수를 세고 만드는 사이에 다른 요청이 끼어들면 한도를 넘길 수 있어서, 계정 단위 잠금을 건
+   * 트랜잭션 안에서 처리한다. 잠금은 트랜잭션이 끝나면 자동으로 풀린다.
+   */
+  private createWithinQuota(userId: string, data: Prisma.ArchitectureUncheckedCreateInput): Promise<ArchitectureModel> {
+    return this.prisma.$transaction(async (transaction) => {
+      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
+      const ownedCount = await transaction.architecture.count({ where: { userId } });
+      if (ownedCount >= MAX_ARCHITECTURES_PER_USER) {
+        throw new ForbiddenException(
+          `설계는 ${MAX_ARCHITECTURES_PER_USER}개까지 만들 수 있어요. 안 쓰는 설계를 지운 뒤 다시 시도해주세요.`,
+        );
+      }
+      return transaction.architecture.create({ data });
+    });
   }
 
   private async findOrThrow(id: string): Promise<ArchitectureModel> {

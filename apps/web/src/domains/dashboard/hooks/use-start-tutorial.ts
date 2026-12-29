@@ -14,9 +14,11 @@ const TUTORIAL_EMPTY_GRAPH = { nodes: [], edges: [] };
 export function useStartTutorial() {
   const router = useRouter();
   const [isStarting, setIsStarting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const start = async () => {
     setIsStarting(true);
+    setErrorMessage(null);
     try {
       const architectures = await listArchitectures();
       const existing = architectures.find((architecture) => architecture.name === TUTORIAL_ARCHITECTURE_NAME);
@@ -27,10 +29,12 @@ export function useStartTutorial() {
         const created = await createArchitecture({ name: TUTORIAL_ARCHITECTURE_NAME, graph: TUTORIAL_EMPTY_GRAPH });
         router.push(`/architectures/${created.id}?tutorial=1`);
       }
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "잠시 후 다시 시도해주세요.");
     } finally {
       setIsStarting(false);
     }
   };
 
-  return { start, isStarting };
+  return { start, isStarting, errorMessage };
 }

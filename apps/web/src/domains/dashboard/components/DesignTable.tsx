@@ -118,6 +118,12 @@ function DesignRow({
         />
       </div>
 
+      {duplicateArchitecture.error && (
+        <p role="alert" className="col-span-full text-[13px] text-dash-sev-critical">
+          {duplicateArchitecture.error.message}
+        </p>
+      )}
+
       {isRenaming && (
         <RenameArchitectureDialog
           currentName={architecture.name}

@@ -22,7 +22,7 @@ interface SamplesSectionProps {
 export function SamplesSection({ existingDesigns }: Readonly<SamplesSectionProps>) {
   const router = useRouter();
   const createArchitecture = useCreateArchitecture();
-  const { start: handleStartTutorial, isStarting: isStartingTutorial } = useStartTutorial();
+  const { start: handleStartTutorial, isStarting: isStartingTutorial, errorMessage: tutorialErrorMessage } = useStartTutorial();
   const [pendingSample, setPendingSample] = useState<(typeof SAMPLE_ARCHITECTURES)[number] | null>(null);
 
   const createFromSample = (sample: (typeof SAMPLE_ARCHITECTURES)[number]) => {
@@ -80,7 +80,14 @@ export function SamplesSection({ existingDesigns }: Readonly<SamplesSectionProps
         ))}
       </div>
       {createArchitecture.isError && (
-        <p className="mt-2 text-[13px] text-dash-sev-critical">샘플을 불러오지 못했어요. 잠시 후 다시 시도해주세요.</p>
+        <p role="alert" className="mt-2 text-[13px] text-dash-sev-critical">
+          샘플을 불러오지 못했어요. {createArchitecture.error.message}
+        </p>
+      )}
+      {tutorialErrorMessage && (
+        <p role="alert" className="mt-2 text-[13px] text-dash-sev-critical">
+          튜토리얼을 시작하지 못했어요. {tutorialErrorMessage}
+        </p>
       )}
 
       {pendingSample && pendingExistingMatch && (
