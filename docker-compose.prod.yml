@@ -22,8 +22,8 @@ services:
       # 사설망 안에서만 쓰는 내부 테스트 배포라 도메인/HTTPS가 없다면 .env.production에서
       # COOKIE_SECURE=false 로 명시해야 로그인이 된다 — 공개 인터넷에는 절대 false로 두지 말 것.
       COOKIE_SECURE: ${COOKIE_SECURE:-}
-    ports:
-      - "4000:4000"
+    # API 포트는 호스트에 열지 않는다 — web이 compose 내부망에서 "api:4000"으로 중계하고,
+    # 배포 후 상태 확인도 web의 /api/backend/health를 거친다.
 
   web:
     build:
