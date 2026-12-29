@@ -16,6 +16,14 @@ COPY apps/web/package.json ./apps/web/package.json
 COPY packages/shared-types/package.json ./packages/shared-types/package.json
 RUN pnpm install --frozen-lockfile
 
+# 실행 이미지에 넣을 운영 의존성만 따로 설치한다 — 테스트·린트 같은 개발 도구와 web의 패키지는 빠진다.
+FROM base AS prod-deps
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY apps/api/package.json ./apps/api/package.json
+COPY apps/web/package.json ./apps/web/package.json
+COPY packages/shared-types/package.json ./packages/shared-types/package.json
+RUN pnpm install --frozen-lockfile --prod --filter @nangman/api...
+
 # 2) 빌드 — shared-types를 먼저 컴파일한 뒤(dist 필요), prisma client 생성 후 nest build.
 FROM deps AS build
 COPY packages/shared-types ./packages/shared-types
@@ -33,11 +41,11 @@ RUN pnpm --filter @nangman/api build
 #    그대로 써야 하므로, apps/api만 떼어가지 않고 모노레포 레이아웃을 유지한 채 필요한 것만 복사한다.
 FROM base AS runtime
 ENV NODE_ENV=production
-COPY --from=deps /app/node_modules ./node_modules
+COPY --from=prod-deps /app/node_modules ./node_modules
 # pnpm은 각 워크스페이스 패키지 안에도 자기 몫의 node_modules/.bin(예: prisma CLI 심볼릭 링크)을 만들어두므로
 # 루트 node_modules만으로는 부족하다 — apps/api 쪽 것도 그대로 가져와야 entrypoint의 prisma 명령이 동작한다.
-COPY --from=deps /app/apps/api/node_modules ./apps/api/node_modules
-COPY --from=deps /app/package.json /app/pnpm-workspace.yaml ./
+COPY --from=prod-deps /app/apps/api/node_modules ./apps/api/node_modules
+COPY --from=prod-deps /app/package.json /app/pnpm-workspace.yaml ./
 COPY --from=build /app/packages/shared-types/dist ./packages/shared-types/dist
 COPY --from=build /app/packages/shared-types/package.json ./packages/shared-types/package.json
 COPY --from=build /app/apps/api/dist ./apps/api/dist
