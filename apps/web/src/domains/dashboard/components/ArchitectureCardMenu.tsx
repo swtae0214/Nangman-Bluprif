@@ -13,8 +13,10 @@ interface ArchitectureCardMenuProps {
 
 /**
  * 카드/표 행의 "⋯" 메뉴 — 열기/이름 바꾸기/복제/공유 링크 복사/삭제를 한 곳에 모은다.
- * PROMPT_1.md 요구사항: Esc·바깥 클릭으로 닫힘, 스크롤·리사이즈 시 닫힘, 열리면 첫 항목에 포커스,
+ * PROMPT_1.md 요구사항: Esc·바깥 클릭으로 닫힘, 열리면 첫 항목에 포커스,
  * 닫히면 "⋯" 버튼으로 포커스 복귀, role="menu"/aria-haspopup/aria-expanded.
+ * 스크롤·리사이즈로는 닫지 않는다 — 작은 화면에서 메뉴 아래쪽("삭제")을 보려고 스크롤하면
+ * 메뉴가 사라지던 문제 때문이다.
  */
 export function ArchitectureCardMenu({ href, onRename, onDuplicate, onCopyShareLink, onDeleteRequest }: Readonly<ArchitectureCardMenuProps>) {
   const [isOpen, setIsOpen] = useState(false);
@@ -39,17 +41,12 @@ export function ArchitectureCardMenu({ href, onRename, onDuplicate, onCopyShareL
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
     };
-    const handleScrollOrResize = () => setIsOpen(false);
 
     window.addEventListener("pointerdown", handlePointerDown);
     window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("scroll", handleScrollOrResize, { passive: true, capture: true });
-    window.addEventListener("resize", handleScrollOrResize);
     return () => {
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("scroll", handleScrollOrResize, { capture: true });
-      window.removeEventListener("resize", handleScrollOrResize);
     };
   }, [isOpen]);
 
@@ -79,13 +76,13 @@ export function ArchitectureCardMenu({ href, onRename, onDuplicate, onCopyShareL
         ⋯
       </button>
       {isOpen && (
-        <div id={menuId} role="menu" className="absolute right-0 top-full z-20 mt-1 w-44 rounded-xl border border-dash-line-strong bg-dash-card py-1 font-sans text-[14px] shadow-lg">
+        <div id={menuId} role="menu" className="absolute right-0 top-full z-20 mt-1 w-44 rounded-xl border border-dash-line-strong bg-dash-card p-1 font-sans text-[14px] shadow-lg">
           <Link
             ref={firstItemRef}
             href={href}
             role="menuitem"
             onClick={() => setIsOpen(false)}
-            className="block w-full px-4 py-2.5 text-left text-dash-fg hover:bg-dash-hover"
+            className="block w-full rounded-lg px-3 py-2.5 text-left text-dash-fg hover:bg-dash-hover"
           >
             열기
           </Link>
@@ -93,7 +90,7 @@ export function ArchitectureCardMenu({ href, onRename, onDuplicate, onCopyShareL
             type="button"
             role="menuitem"
             onClick={() => runAndClose(onRename)}
-            className="block w-full px-4 py-2.5 text-left text-dash-fg hover:bg-dash-hover"
+            className="block w-full rounded-lg px-3 py-2.5 text-left text-dash-fg hover:bg-dash-hover"
           >
             이름 바꾸기
           </button>
@@ -101,7 +98,7 @@ export function ArchitectureCardMenu({ href, onRename, onDuplicate, onCopyShareL
             type="button"
             role="menuitem"
             onClick={() => runAndClose(onDuplicate)}
-            className="block w-full px-4 py-2.5 text-left text-dash-fg hover:bg-dash-hover"
+            className="block w-full rounded-lg px-3 py-2.5 text-left text-dash-fg hover:bg-dash-hover"
           >
             복제
           </button>
@@ -109,7 +106,7 @@ export function ArchitectureCardMenu({ href, onRename, onDuplicate, onCopyShareL
             type="button"
             role="menuitem"
             onClick={() => runAndClose(onCopyShareLink)}
-            className="block w-full px-4 py-2.5 text-left text-dash-fg hover:bg-dash-hover"
+            className="block w-full rounded-lg px-3 py-2.5 text-left text-dash-fg hover:bg-dash-hover"
           >
             공유 링크 복사
           </button>
@@ -118,7 +115,7 @@ export function ArchitectureCardMenu({ href, onRename, onDuplicate, onCopyShareL
             type="button"
             role="menuitem"
             onClick={() => runAndClose(onDeleteRequest)}
-            className="block w-full px-4 py-2.5 text-left text-dash-sev-critical hover:bg-dash-hover"
+            className="block w-full rounded-lg px-3 py-2.5 text-left text-dash-sev-critical hover:bg-dash-hover"
           >
             삭제
           </button>
