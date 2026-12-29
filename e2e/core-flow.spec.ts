@@ -136,18 +136,17 @@ test("핵심 플로우: 생성 → 배치/연결 → 검증 → 시뮬레이션 
     await page.getByRole("button", { name: "공유 해제" }).click();
     await expect(page.getByRole("button", { name: "공유", exact: true })).toBeVisible();
 
-    // 10) 목록(대시보드)으로 돌아가 삭제 — 삭제는 카드의 "더보기(⋯)" 메뉴 안에 있고,
+    // 10) 목록(대시보드)으로 돌아가 삭제 — 삭제는 상세 패널의 "더보기(⋯)" 메뉴 안에 있고,
     //    누르면 되돌릴 수 없다는 확인창이 한 번 더 뜬다.
     await page.goto("/architectures");
-    const card = page.locator(".group").filter({ hasText: architectureName });
-    await expect(card).toBeVisible();
-    await card.getByRole("button", { name: "더보기" }).click();
+    await expect(page.getByRole("heading", { name: architectureName })).toBeVisible();
+    await page.getByRole("button", { name: "더보기" }).click();
     await page.getByRole("menuitem", { name: "삭제" }).click();
     const confirmDialog = page.getByRole("alertdialog");
     await expect(confirmDialog).toBeVisible();
     await expect(confirmDialog.getByText("되돌릴 수 없어요")).toBeVisible();
     await confirmDialog.getByRole("button", { name: "삭제" }).click();
-    await expect(page.locator(".group").filter({ hasText: architectureName })).toHaveCount(0);
+    await expect(page.getByText(architectureName)).toHaveCount(0);
   } finally {
     // 테스트 계정/아키텍처가 DB에 안 남도록 항상 정리한다 (테스트 중간에 실패해도 실행됨).
     await testUser.cleanup();
