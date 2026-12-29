@@ -2,14 +2,19 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
+import { TRUSTED_PROXY_HOPS } from './common/guards/user-throttler.guard.js';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
 
 const DEFAULT_API_PORT = 4000;
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // 요청 제한이 접속자를 구분할 수 있도록, 앞단 프록시가 알려주는 접속 IP를 믿는다.
+  app.set('trust proxy', TRUSTED_PROXY_HOPS);
 
   app.use(helmet());
   // 로그인 세션 쿠키(bluprif_session)를 서명해서, 클라이언트가 임의의 user id 값으로

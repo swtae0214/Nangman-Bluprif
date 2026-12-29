@@ -1,0 +1,90 @@
+import { createHmac } from 'node:crypto';
+import { Controller, Get } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+import { ThrottlerModule } from '@nestjs/throttler';
+import cookieParser from 'cookie-parser';
+import request from 'supertest';
+import { SESSION_COOKIE } from './auth.guard.js';
+import { TRUSTED_PROXY_HOPS, UserThrottlerGuard } from './user-throttler.guard.js';
+
+const COOKIE_SECRET = 'throttler-test-secret';
+const REQUEST_LIMIT = 2;
+
+@Controller('ping')
+class PingController {
+  @Get()
+  ping(): string {
+    return 'pong';
+  }
+}
+
+function sessionCookie(userId: string): string {
+  const signature = createHmac('sha256', COOKIE_SECRET).update(userId).digest('base64').replace(/=+$/, '');
+  return `${SESSION_COOKIE}=${encodeURIComponent(`s:${userId}.${signature}`)}`;
+}
+
+describe('UserThrottlerGuard', () => {
+  let app: NestExpressApplication;
+
+  beforeEach(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: REQUEST_LIMIT }])],
+      controllers: [PingController],
+      providers: [{ provide: APP_GUARD, useClass: UserThrottlerGuard }],
+    }).compile();
+
+    app = moduleRef.createNestApplication<NestExpressApplication>();
+    app.set('trust proxy', TRUSTED_PROXY_HOPS);
+    app.use(cookieParser(COOKIE_SECRET));
+    await app.init();
+  }, 30_000);
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  function ping(options: { forwardedFor: string; cookie?: string }) {
+    const pending = request(app.getHttpServer()).get('/ping').set('X-Forwarded-For', options.forwardedFor);
+    return options.cookie ? pending.set('Cookie', options.cookie) : pending;
+  }
+
+  async function useUpLimit(options: { forwardedFor: string; cookie?: string }): Promise<void> {
+    for (let count = 0; count < REQUEST_LIMIT; count += 1) {
+      await ping(options).expect(200);
+    }
+  }
+
+  it('로그인한 사용자는 같은 IP를 써도 계정별로 따로 센다', async () => {
+    await useUpLimit({ forwardedFor: '203.0.113.7', cookie: sessionCookie('user-a') });
+
+    await ping({ forwardedFor: '203.0.113.7', cookie: sessionCookie('user-a') }).expect(429);
+    await ping({ forwardedFor: '203.0.113.7', cookie: sessionCookie('user-b') }).expect(200);
+  });
+
+  it('로그인한 사용자는 IP를 바꿔도 같은 계정으로 센다', async () => {
+    await useUpLimit({ forwardedFor: '203.0.113.7', cookie: sessionCookie('user-a') });
+
+    await ping({ forwardedFor: '198.51.100.9', cookie: sessionCookie('user-a') }).expect(429);
+  });
+
+  it('로그인하지 않은 방문자는 접속 IP별로 센다', async () => {
+    await useUpLimit({ forwardedFor: '203.0.113.7' });
+
+    await ping({ forwardedFor: '203.0.113.7' }).expect(429);
+    await ping({ forwardedFor: '198.51.100.9' }).expect(200);
+  });
+
+  it('방문자가 앞에 거짓 IP를 덧붙여도 프록시가 적은 마지막 IP로 센다', async () => {
+    await useUpLimit({ forwardedFor: '1.1.1.1, 203.0.113.7' });
+
+    await ping({ forwardedFor: '2.2.2.2, 203.0.113.7' }).expect(429);
+  });
+
+  it('서명이 맞지 않는 쿠키로는 제한을 피할 수 없다', async () => {
+    await useUpLimit({ forwardedFor: '203.0.113.7' });
+
+    await ping({ forwardedFor: '203.0.113.7', cookie: `${SESSION_COOKIE}=s%3Aforged.signature` }).expect(429);
+  });
+});
