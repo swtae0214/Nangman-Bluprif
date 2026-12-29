@@ -136,6 +136,8 @@ model User {
   email      String?
   avatarUrl  String?  @map("avatar_url")
   createdAt  DateTime @default(now()) @map("created_at")
+  /// 로그아웃할 때마다 올린다 — 이 번호가 다른 로그인 쿠키는 거절한다.
+  sessionVersion Int @default(0) @map("session_version")
 
   architectures Architecture[]
 

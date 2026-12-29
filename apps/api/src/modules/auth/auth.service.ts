@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { CurrentUser } from '@nangman/shared-types';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import type { SessionValue } from '../../common/guards/session-value.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 
 const GITHUB_AUTHORIZE_URL = 'https://github.com/login/oauth/authorize';
@@ -52,7 +53,7 @@ export class AuthService {
   }
 
   /**
-   * authorization code를 GitHub 프로필로 바꾸고, 계정을 만들거나 찾는다. 반환하는 userId를
+   * authorization code를 GitHub 프로필로 바꾸고, 계정을 만들거나 찾는다. 반환하는 계정 ID와 세션 번호를
    * 세션 쿠키로 내려주면 로그인이 끝난다.
    *
    * (예전엔 여기서 "GitHub 로그인 도입 전 익명 세션의 아키텍처를 가져오기(claim)"도 같이 했었다.
@@ -60,7 +61,7 @@ export class AuthService {
    * 시나리오 자체가 다시는 안 생긴다 — 있었던 과거 데이터는 한 번 수동으로 옮겨서 끝냈고, 이제
    * 이 메서드는 다시 단순해졌다.)
    */
-  async completeLogin(code: string): Promise<{ userId: string }> {
+  async completeLogin(code: string): Promise<SessionValue> {
     const accessToken = await this.exchangeCodeForAccessToken(code);
     const profile = await this.fetchGithubProfile(accessToken);
     const email = profile.email ?? (await this.fetchPrimaryEmail(accessToken));
@@ -80,7 +81,18 @@ export class AuthService {
       },
     });
 
-    return { userId: user.id };
+    return { userId: user.id, sessionVersion: user.sessionVersion };
+  }
+
+  /**
+   * 세션 번호를 올려서 이 계정의 모든 로그인 쿠키를 무효로 만든다. 이미 무효가 된 쿠키로는
+   * 번호를 올릴 수 없도록, 현재 번호가 일치할 때만 갱신한다.
+   */
+  async revokeSessions({ userId, sessionVersion }: SessionValue): Promise<void> {
+    await this.prisma.user.updateMany({
+      where: { id: userId, sessionVersion },
+      data: { sessionVersion: { increment: 1 } },
+    });
   }
 
   async getCurrentUser(userId: string): Promise<CurrentUser | null> {

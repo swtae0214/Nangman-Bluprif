@@ -23,9 +23,9 @@ function readCookieSecret(): string {
   return line.slice("COOKIE_SECRET=".length).trim();
 }
 
-function signSessionCookie(userId: string, secret: string): string {
-  const hmac = createHmac("sha256", secret).update(userId).digest("base64").replace(/=+$/, "");
-  return `s:${userId}.${hmac}`;
+function signSessionCookie(sessionValue: string, secret: string): string {
+  const hmac = createHmac("sha256", secret).update(sessionValue).digest("base64").replace(/=+$/, "");
+  return `s:${sessionValue}.${hmac}`;
 }
 
 function runPsql(sql: string): void {
@@ -47,7 +47,8 @@ export async function signInAsTestUser(context: BrowserContext): Promise<TestUse
   runPsql(`INSERT INTO users (id, github_id, username) VALUES ('${userId}', '${githubId}', 'e2e-test-user');`);
 
   const secret = readCookieSecret();
-  const signedValue = signSessionCookie(userId, secret);
+  // 쿠키 값은 "계정ID.세션번호"다. 방금 만든 계정의 번호는 DB 기본값인 0이다.
+  const signedValue = signSessionCookie(`${userId}.0`, secret);
 
   await context.addCookies([
     {

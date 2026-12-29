@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { SESSION_COOKIE } from './auth.guard.js';
+import { parseSessionValue } from './session-value.js';
 
 /**
  * API 바로 앞에서 믿을 프록시 단계 수. 운영 구성은 Nginx Proxy Manager → web(Next) → api이고,
@@ -22,7 +23,7 @@ interface ThrottledRequest {
 @Injectable()
 export class UserThrottlerGuard extends ThrottlerGuard {
   protected override getTracker(req: ThrottledRequest): Promise<string> {
-    const userId = req.signedCookies?.[SESSION_COOKIE];
-    return Promise.resolve(userId ? `user:${userId}` : `ip:${req.ip}`);
+    const session = parseSessionValue(req.signedCookies?.[SESSION_COOKIE]);
+    return Promise.resolve(session ? `user:${session.userId}` : `ip:${req.ip}`);
   }
 }

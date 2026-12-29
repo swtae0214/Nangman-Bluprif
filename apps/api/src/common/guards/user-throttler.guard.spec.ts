@@ -7,6 +7,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { SESSION_COOKIE } from './auth.guard.js';
+import { formatSessionValue } from './session-value.js';
 import { TRUSTED_PROXY_HOPS, UserThrottlerGuard } from './user-throttler.guard.js';
 
 const COOKIE_SECRET = 'throttler-test-secret';
@@ -21,8 +22,9 @@ class PingController {
 }
 
 function sessionCookie(userId: string): string {
-  const signature = createHmac('sha256', COOKIE_SECRET).update(userId).digest('base64').replace(/=+$/, '');
-  return `${SESSION_COOKIE}=${encodeURIComponent(`s:${userId}.${signature}`)}`;
+  const value = formatSessionValue({ userId, sessionVersion: 0 });
+  const signature = createHmac('sha256', COOKIE_SECRET).update(value).digest('base64').replace(/=+$/, '');
+  return `${SESSION_COOKIE}=${encodeURIComponent(`s:${value}.${signature}`)}`;
 }
 
 describe('UserThrottlerGuard', () => {

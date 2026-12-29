@@ -2,7 +2,8 @@ import type { CurrentUser } from '@nangman/shared-types';
 import { Controller, Get, Logger, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { CurrentUserId } from '../../common/decorators/current-user.decorator.js';
-import { AuthGuard, SESSION_COOKIE } from '../../common/guards/auth.guard.js';
+import { AuthGuard, SESSION_COOKIE, type RequestWithUserId } from '../../common/guards/auth.guard.js';
+import { formatSessionValue, parseSessionValue } from '../../common/guards/session-value.js';
 import { AuthService } from './auth.service.js';
 
 const OAUTH_STATE_COOKIE = 'oauth_state';
@@ -80,8 +81,8 @@ export class AuthController {
     }
 
     try {
-      const { userId } = await this.authService.completeLogin(code);
-      res.cookie(SESSION_COOKIE, userId, {
+      const session = await this.authService.completeLogin(code);
+      res.cookie(SESSION_COOKIE, formatSessionValue(session), {
         httpOnly: true,
         sameSite: 'lax',
         secure: isSecureCookie(),
@@ -102,7 +103,11 @@ export class AuthController {
   }
 
   @Post('logout')
-  logout(@Res() res: Response): void {
+  async logout(@Req() req: RequestWithUserId, @Res() res: Response): Promise<void> {
+    const session = parseSessionValue(req.signedCookies[SESSION_COOKIE]);
+    if (session) {
+      await this.authService.revokeSessions(session);
+    }
     res.clearCookie(SESSION_COOKIE);
     res.status(204).send();
   }
