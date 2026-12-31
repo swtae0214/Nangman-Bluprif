@@ -81,15 +81,15 @@ const PALETTE = [
 ];
 
 const COST_ROWS = [
-  { label: "CDN", value: 1457.41 },
+  { label: "CDN", value: 303.36 },
   { label: "DB ×2", value: 249.66 },
   { label: "캐시", value: 91.25 },
   { label: "웹 서버 ×2", value: 60.74 },
-  { label: "로드밸런서 ×2", value: 33.04 },
+  { label: "로드밸런서 ×2", value: 32.86 },
 ];
-const COST_TOTAL = 1892.1;
+const COST_TOTAL = 737.87;
 const COST_BARS_FILLED = 8;
-const COST_BARS_TOTAL = 10;
+const COST_BARS_TOTAL = 8;
 const COST_BAR_KEYS = Array.from({ length: COST_BARS_TOTAL }, (_, index) => `cost-bar-${index}`);
 
 function CostRow({ label, value, active, reducedMotion }: Readonly<{ label: string; value: number; active: boolean; reducedMotion: boolean }>) {
@@ -206,7 +206,7 @@ export function Scrollytelling({ reducedMotion }: Readonly<{ reducedMotion: bool
                         <div className="text-[26px] font-bold tracking-[-0.5px] text-bp-fg">
                           월 <CostTotal active={step === 1} reducedMotion={reducedMotion} /> 이상
                         </div>
-                        <small className="mt-0.5 block text-[11px] text-bp-fg-mute">계산 대상 10개 중 8개 반영</small>
+                        <small className="mt-0.5 block text-[11px] text-bp-fg-mute">계산 대상 8개 중 8개 반영</small>
                         <div className="mt-2.5 flex gap-1">
                           {COST_BAR_KEYS.map((key, index) => (
                             <i key={key} className={`h-1.5 flex-1 rounded-[3px] ${index < COST_BARS_FILLED ? "bg-bp-accent" : "bg-[#2a2d33]"}`} />

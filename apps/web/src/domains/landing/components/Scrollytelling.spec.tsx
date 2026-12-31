@@ -42,7 +42,7 @@ describe("Scrollytelling", () => {
 
     await waitFor(() => expect(screen.getByText("예상 비용 · 예시")).toBeInTheDocument());
     expect(screen.getAllByText("CDN").length).toBeGreaterThan(0);
-    expect(screen.getByText("계산 대상 10개 중 8개 반영")).toBeInTheDocument();
+    expect(screen.getByText("계산 대상 8개 중 8개 반영")).toBeInTheDocument();
   });
 
   it("2번째 단계에서는 시뮬레이션 통계를 보여준다", async () => {
