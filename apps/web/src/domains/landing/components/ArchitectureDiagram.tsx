@@ -24,7 +24,7 @@ interface DiagramEdgeDef {
 
 export const DIAGRAM_NODES: readonly DiagramNodeDef[] = [
   { id: "user", x: 20, y: 144, title: "사용자", sub: "User", order: 0, color: "#9AA4B2" },
-  { id: "cdn", x: 140, y: 144, title: "CDN", sub: "CloudFront", order: 1, color: "#B48CFF", price: "$1,457" },
+  { id: "cdn", x: 140, y: 144, title: "CDN", sub: "CloudFront", order: 1, color: "#B48CFF", price: "$303" },
   { id: "alb", x: 270, y: 144, title: "로드밸런서", sub: "ALB", order: 2, color: "#B48CFF", price: "$33" },
   { id: "web1", x: 410, y: 80, title: "웹 서버 1", sub: "EC2", order: 3, color: "#FF9F43", price: "$30" },
   { id: "web2", x: 410, y: 208, title: "웹 서버 2", sub: "EC2", order: 3, color: "#FF9F43", price: "$30" },
