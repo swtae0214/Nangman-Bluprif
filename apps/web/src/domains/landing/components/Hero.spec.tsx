@@ -12,7 +12,7 @@ describe("Hero", () => {
 
   it("reducedMotion이면 카운트업 없이 최종 비용을 바로 보여준다", () => {
     render(<Hero user={null} reducedMotion={true} />);
-    expect(screen.getByText("$1,892.10")).toBeInTheDocument();
+    expect(screen.getByText("$737.87")).toBeInTheDocument();
   });
 
   it("reducedMotion이 아니면 처음엔 $0.00에서 시작해 시간이 지나면 올라간다", () => {
@@ -24,7 +24,7 @@ describe("Hero", () => {
       vi.advanceTimersByTime(2300 + 1600);
     });
 
-    expect(screen.getByText("$1,892.10")).toBeInTheDocument();
+    expect(screen.getByText("$737.87")).toBeInTheDocument();
     vi.useRealTimers();
   });
 

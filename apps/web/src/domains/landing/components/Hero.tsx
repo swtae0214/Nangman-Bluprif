@@ -6,7 +6,7 @@ import { siteConfig } from "@/config/site";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { StartCta } from "./StartCta";
 
-const HERO_COST = 1892.1;
+const HERO_COST = 737.87;
 const COUNT_UP_DELAY_MS = 2300;
 const COUNT_UP_DURATION_MS = 1600;
 
@@ -15,7 +15,7 @@ function formatCost(value: number) {
 }
 
 /**
- * 히어로 칩의 "월 $0.00 이상" → "월 $1,892.10 이상" 카운트업. reduced-motion일 땐 항상 최종값을
+ * 히어로 칩의 "월 $0.00 이상" → "월 $737.87 이상" 카운트업. reduced-motion일 땐 항상 최종값을
  * 그대로 반환한다(내부 애니메이션 state와 무관하게 렌더 시점에 결정) — reduced-motion 여부는 SSR
  * 직후 뒤늦게 바뀔 수 있어서, 마운트 시점 state 초기값만으로는 놓치는 경우가 있었다.
  */

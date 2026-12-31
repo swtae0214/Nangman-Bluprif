@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/site";
 import { useReveal } from "../hooks/use-reveal";
 import { useScrollTilt } from "../hooks/use-scroll-tilt";
 
-const CAPTIONS = ["샘플 3-Tier 구성", "월 $1,892.10 이상", "계산 대상 10개 중 8개 반영"];
+const CAPTIONS = ["샘플 3-Tier 구성", "월 $737.87 이상", "계산 대상 8개 중 8개 반영"];
 
 export function EditorShowcase({ reducedMotion }: Readonly<{ reducedMotion: boolean }>) {
   const { ref: tiltRef, style: tiltStyle } = useScrollTilt(reducedMotion);
@@ -44,14 +44,11 @@ export function EditorShowcase({ reducedMotion }: Readonly<{ reducedMotion: bool
               <i className="h-[9px] w-[9px] rounded-[5px] bg-[#3a3a3a]" />
               <span className="ml-3 font-jetbrains text-[11px] text-bp-fg-mute">{siteConfig.nameLower}.nangman.cloud/editor</span>
             </div>
-            {/* TODO: public/home-redesign/editor-screenshot.jpg는 760px짜리 임시 저해상도 캡처(구
-                브랜딩)예요. 실제 화면으로 교체할 때 editor-screenshot.png(가능하면 2배 해상도)로
-                바꿔주세요. */}
             <Image
-              src="/home-redesign/editor-screenshot.jpg"
+              src="/home-redesign/editor-screenshot.png"
               alt="편집기 화면: 왼쪽 구성도 캔버스, 오른쪽 예상 비용 패널"
-              width={760}
-              height={475}
+              width={880}
+              height={550}
               className="block h-auto w-full"
             />
           </div>
