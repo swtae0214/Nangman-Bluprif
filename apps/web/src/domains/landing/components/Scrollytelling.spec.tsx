@@ -60,4 +60,18 @@ describe("Scrollytelling", () => {
     await waitFor(() => expect(screen.getByText("14개 규칙 중 11개 통과")).toBeInTheDocument());
     expect(screen.getByRole("link", { name: "전체 규칙 14개 보기 →" })).toHaveAttribute("href", "#rules");
   });
+
+  it("좁은 화면에서는 단계마다 세로 구성도와 패널을 모두 보여준다", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+
+    const { container } = render(<Scrollytelling reducedMotion={true} />);
+
+    const stage = container.querySelector(".sticky") as HTMLElement;
+    const diagrams = [...container.querySelectorAll("svg[data-step]")].filter((svg) => !stage.contains(svg));
+    expect(diagrams.map((svg) => svg.getAttribute("data-step"))).toEqual(["0", "1", "2", "3"]);
+    for (const text of ["컴포넌트", "예상 비용 · 예시", "시뮬레이션 · 예시 값", "14개 규칙 중 11개 통과"]) {
+      expect(stage).not.toContainElement(screen.getByText(text));
+    }
+    vi.unstubAllGlobals();
+  });
 });
