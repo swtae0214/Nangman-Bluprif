@@ -3,7 +3,7 @@ import { DIAGRAM_NODES } from "./ArchitectureDiagram";
 const VIEW_BOX_WIDTH = 334;
 const VIEW_BOX_HEIGHT = 344;
 const NODE_HEIGHT = 42;
-const COST_STEPS = [1, 2];
+const COST_STEPS = new Set([1, 2]);
 
 /** 좁은 화면용 상자 위치. 이름·색·가격은 PC 구성도(DIAGRAM_NODES)의 값을 그대로 쓴다. */
 const NODE_BOXES: Readonly<Record<string, { x: number; y: number; width: number }>> = {
@@ -47,7 +47,7 @@ interface VerticalArchitectureDiagramProps {
 
 /** 휴대폰처럼 좁은 화면에서 글씨가 읽히도록, 같은 구성을 위에서 아래로 그린 구성도. */
 export function VerticalArchitectureDiagram({ step, reducedMotion }: Readonly<VerticalArchitectureDiagramProps>) {
-  const showPrice = COST_STEPS.includes(step);
+  const showPrice = COST_STEPS.has(step);
 
   return (
     <svg
