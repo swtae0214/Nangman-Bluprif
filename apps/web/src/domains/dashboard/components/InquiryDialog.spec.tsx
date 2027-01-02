@@ -15,6 +15,15 @@ describe("InquiryDialog", () => {
     mockedSubmitInquiry.mockReset();
   });
 
+  it("헤더 안에서 열어도 잘리지 않게 body에 바로 붙는다", () => {
+    render(
+      <header>
+        <InquiryDialog onClose={() => {}} />
+      </header>,
+    );
+    expect(screen.getByRole("dialog").parentElement?.parentElement).toBe(document.body);
+  });
+
   it("열리면 내용 textarea에 포커스된다", () => {
     render(<InquiryDialog onClose={() => {}} />);
     expect(screen.getByLabelText("내용")).toHaveFocus();

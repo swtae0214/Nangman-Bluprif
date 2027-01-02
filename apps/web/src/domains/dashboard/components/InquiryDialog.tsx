@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   INQUIRY_MAX_MESSAGE_LENGTH,
   InquiryTooManyRequestsError,
@@ -294,7 +295,8 @@ export function InquiryDialog({ onClose }: Readonly<InquiryDialogProps>) {
 
   const isDisabled = status === "sending";
 
-  return (
+  // 헤더의 backdrop-blur 안에 그리면 fixed가 화면이 아니라 헤더를 기준으로 잡혀 창이 잘린다. 그래서 body에 붙인다.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 max-[520px]:items-end max-[520px]:px-0">
       <div
         ref={dialogRef}
@@ -409,6 +411,7 @@ export function InquiryDialog({ onClose }: Readonly<InquiryDialogProps>) {
           </>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
